@@ -1,0 +1,60 @@
+name: ISO bouwen
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Schijfruimte vrijmaken
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: ISO bouwen in Debian trixie-container
+        run: ./build.sh
+
+      - name: Checksum maken
+        run: sha256sum *.iso | tee SHA256SUMS
+
+      - name: Publiceren als GitHub-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          ISO=$(ls *.iso | head -n1)
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="$GITHUB_REF_NAME"; EXTRA=""
+          else
+            TAG="build-${GITHUB_REF_NAME//\//-}"; EXTRA="--prerelease"
+            gh release delete "$TAG" --yes --cleanup-tag || true
+          fi
+          FILES="SHA256SUMS"
+          # Release-bestanden mogen maximaal 2 GiB zijn: grotere ISO's worden gesplitst.
+          if [ "$(stat -c%s "$ISO")" -gt 2000000000 ]; then
+            split -b 1900M -d "$ISO" "$ISO.part-"
+            FILES="$FILES $(ls "$ISO".part-*)"
+            NOTE="De ISO is gesplitst. Voeg samen met: cat $ISO.part-* > $ISO"
+          else
+            FILES="$FILES $ISO"
+            NOTE=""
+          fi
+          gh release create "$TAG" $EXTRA --target "$GITHUB_SHA" \
+            --title "Mijn Debian – $TAG" \
+            --notes "Debian 13 (trixie) XFCE live + installer, gebouwd van commit $GITHUB_SHA. $NOTE" \
+            $FILES

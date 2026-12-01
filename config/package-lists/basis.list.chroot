@@ -1,0 +1,32 @@
+# Live-systeem
+live-boot
+live-config
+live-config-systemd
+user-setup
+sudo
+locales
+console-setup
+keyboard-configuration
+tzdata
+
+# Firmware en microcode
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+amd64-microcode
+intel-microcode
+
+# Handige tools
+bash-completion
+ca-certificates
+curl
+wget
+git
+nano
+vim
+htop
+zip
+unzip

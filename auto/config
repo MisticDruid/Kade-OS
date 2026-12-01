@@ -1,0 +1,23 @@
+#!/bin/sh
+# Basisinstellingen voor de ISO. Wordt aangeroepen door `lb config`.
+set -e
+
+lb config noauto \
+  --distribution trixie \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --debian-installer live \
+  --debian-installer-gui true \
+  --apt-recommends false \
+  --security true \
+  --updates true \
+  --memtest none \
+  --image-name mijn-debian \
+  --iso-application "Mijn Debian" \
+  --iso-volume "MIJN_DEBIAN" \
+  --iso-publisher "MisticDruid" \
+  --mirror-bootstrap http://deb.debian.org/debian/ \
+  --mirror-binary http://deb.debian.org/debian/ \
+  --bootappend-live "boot=live components quiet splash locales=nl_NL.UTF-8 keyboard-layouts=us timezone=Europe/Amsterdam username=gebruiker hostname=mijn-debian" \
+  "${@}"

@@ -1,0 +1,33 @@
+# XFCE-desktop
+xorg
+xfce4
+xfce4-goodies
+xfce4-terminal
+lightdm
+lightdm-gtk-greeter
+thunar-archive-plugin
+file-roller
+mousepad
+ristretto
+gvfs
+gvfs-backends
+polkitd
+pkexec
+
+# Netwerk en bluetooth
+network-manager
+network-manager-gnome
+bluez
+blueman
+
+# Geluid
+pipewire
+pipewire-pulse
+wireplumber
+pavucontrol
+
+# Apps en lettertypen
+firefox-esr
+firefox-esr-l10n-nl
+fonts-dejavu
+fonts-noto-color-emoji
