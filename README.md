@@ -22,6 +22,26 @@ sudo dd if=mijn-debian-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress oflag=
 - **Live-sessie**: kies "Live system" in het opstartmenu. Je logt automatisch in als `gebruiker`.
 - **Installeren**: kies "Graphical install". Taal (Nederlands), tijdzone en mirror zijn al ingevuld via `config/includes.installer/preseed.cfg`.
 
+## Docker
+
+Docker Engine en Docker Compose komen uit de officiële Docker-repository. Ze zijn meteen klaar voor gebruik:
+
+```sh
+docker run hello-world
+docker compose up -d
+```
+
+De live-gebruiker en de gebruiker die je bij de installatie aanmaakt zitten in de groep `docker`, dus je hebt geen `sudo` nodig.
+
+## Automatische updates
+
+Een geïnstalleerd systeem haalt elke dag automatisch **alle** updates op en installeert ze: Debian-updates, beveiligingsupdates en Docker. Dat regelt `unattended-upgrades`, ingesteld in `config/includes.chroot/etc/apt/apt.conf.d/52mijn-debian-updates`. Zelf `apt update && apt upgrade` draaien is niet meer nodig.
+
+- Het systeem herstart niet automatisch. Een nieuwe kernel gebruik je pas na de volgende herstart.
+- In de live-sessie vanaf USB draaien geen updates.
+- Wat er is bijgewerkt staat in `/var/log/unattended-upgrades/`.
+- GitHub bouwt elke maandag een verse ISO, zodat ook een nieuwe installatie meteen actueel is.
+
 ## Zelf aanpassen
 
 | Wat | Waar |

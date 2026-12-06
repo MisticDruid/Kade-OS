@@ -6,6 +6,8 @@ on:
     tags: ["v*"]
     paths-ignore: ["**.md"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"   # elke maandag 03:17 UTC een verse ISO
 
 permissions:
   contents: write

@@ -30,3 +30,6 @@ vim
 htop
 zip
 unzip
+
+# Automatische updates
+unattended-upgrades
