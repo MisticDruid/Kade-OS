@@ -10,6 +10,7 @@ It is built with [live-build](https://live-team.pages.debian.net/live-manual/).
 - **Multilingual**: all locales, Firefox in every language, fonts for all scripts (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Chinese, Japanese, Korean)
 - **Docker Engine + Docker Compose** from the official Docker repository
 - **Automatic updates**: an installed system installs all Debian and Docker updates by itself every day
+- **VM-ready**: QEMU guest agent and SPICE agent for Proxmox/KVM
 - **Fresh ISO every week**, built automatically with GitHub Actions
 
 ## Download

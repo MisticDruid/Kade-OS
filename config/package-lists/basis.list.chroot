@@ -33,3 +33,7 @@ unzip
 
 # Automatische updates
 unattended-upgrades
+
+# Virtual machines (Proxmox/KVM): guest agent + clipboard/auto-resize via SPICE
+qemu-guest-agent
+spice-vdagent
