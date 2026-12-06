@@ -1,12 +1,10 @@
 #!/bin/sh
-# Draait in de chroot tijdens de build. Voeg hier eigen aanpassingen toe.
+# Runs inside the chroot during the build. Add your own customisations here.
 set -e
 
-# Locales voor Nederlands en Engels klaarzetten
-sed -i -e 's/^# *\(nl_NL.UTF-8\)/\1/' -e 's/^# *\(en_US.UTF-8\)/\1/' /etc/locale.gen
-locale-gen
+# All locales are provided by locales-all; default system language is English.
+update-locale LANG=en_US.UTF-8
 
-# Herkenbare naam in het loginscherm en de terminal
-echo "Mijn Debian (gebaseerd op Debian 13 trixie) \\n \\l" > /etc/issue
+echo "Mijn Debian (based on Debian 13 trixie) \\n \\l" > /etc/issue
 
 systemctl enable NetworkManager.service || true

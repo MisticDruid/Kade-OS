@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Language
+Exec=/usr/local/bin/live-language
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

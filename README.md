@@ -1,62 +1,84 @@
 # Mijn Debian
 
-Eigen Linux-distributie op basis van **Debian 13 (trixie)**, met een **XFCE**-desktop.
-De ISO kan **live** vanaf USB draaien en bevat de **Debian-installer** (grafisch) om op een schijf te installeren.
-De build gebruikt [live-build](https://live-team.pages.debian.net/live-manual/).
+A desktop Linux distribution based on **Debian 13 (trixie)** with the **XFCE** desktop.
+The ISO runs as a **live system** from USB and includes the graphical **Debian installer**.
+It is built with [live-build](https://live-team.pages.debian.net/live-manual/).
 
-## ISO downloaden
+## Features
 
-Elke push laat GitHub Actions een ISO bouwen (duurt ongeveer 20–40 minuten). Het resultaat verschijnt onder **Releases**:
+- **XFCE desktop** with Firefox, file manager, text editor, image viewer, Wi-Fi, Bluetooth and sound
+- **Multilingual**: all locales, Firefox in every language, fonts for all scripts (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Chinese, Japanese, Korean)
+- **Docker Engine + Docker Compose** from the official Docker repository
+- **Automatic updates**: an installed system installs all Debian and Docker updates by itself every day
+- **Fresh ISO every week**, built automatically with GitHub Actions
 
-- `build-<branch>`: testbuild van een branch (wordt bij elke push vervangen)
-- `v1.0`, `v1.1`, …: vaste versies; maak er een met `git tag v1.0 && git push --tags`
+## Download
 
-Zet de ISO op een USB-stick met [balenaEtcher](https://etcher.balena.io/), [Ventoy](https://www.ventoy.net/) of:
+ISOs are published under **Releases**:
+
+- `build-main`: latest build of the main branch, rebuilt on every change and every Monday
+- `v1.0`, `v1.1`, …: fixed versions (create one with `git tag v1.0 && git push --tags`)
+
+A GitHub release file can be at most 2 GiB. A larger ISO is split into parts. Download all parts and `SHA256SUMS` into one folder, then join them.
+
+Linux / macOS:
 
 ```sh
-sudo dd if=mijn-debian-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress oflag=sync
+cat mijn-debian-amd64.hybrid.iso.part-* > mijn-debian-amd64.hybrid.iso
+sha256sum -c SHA256SUMS
 ```
 
-## Opstarten
+Windows (PowerShell):
 
-- **Live-sessie**: kies "Live system" in het opstartmenu. Je logt automatisch in als `gebruiker`.
-- **Installeren**: kies "Graphical install". Taal (Nederlands), tijdzone en mirror zijn al ingevuld via `config/includes.installer/preseed.cfg`.
+```powershell
+cmd /c copy /b mijn-debian-amd64.hybrid.iso.part-00 + mijn-debian-amd64.hybrid.iso.part-01 mijn-debian-amd64.hybrid.iso
+(Get-FileHash .\mijn-debian-amd64.hybrid.iso -Algorithm SHA256).Hash
+Get-Content .\SHA256SUMS
+```
+
+Write the ISO to a USB stick with [balenaEtcher](https://etcher.balena.io/), [Ventoy](https://www.ventoy.net/) or `dd`.
+
+## Usage
+
+- **Live system**: choose *Live system* in the boot menu. After start-up you choose your language; the desktop restarts in that language and keyboard layout. You can change it later via *Settings → Language (live session)*. The live user is `user` and needs no password.
+- **Install**: choose *Graphical install*. The installer asks for your language, country, keyboard and time zone, and the installed system uses them.
 
 ## Docker
-
-Docker Engine en Docker Compose komen uit de officiële Docker-repository. Ze zijn meteen klaar voor gebruik:
 
 ```sh
 docker run hello-world
 docker compose up -d
 ```
 
-De live-gebruiker en de gebruiker die je bij de installatie aanmaakt zitten in de groep `docker`, dus je hebt geen `sudo` nodig.
+The live user and the user created during installation are in the `docker` group, so `sudo` is not needed.
 
-## Automatische updates
+## Automatic updates
 
-Een geïnstalleerd systeem haalt elke dag automatisch **alle** updates op en installeert ze: Debian-updates, beveiligingsupdates en Docker. Dat regelt `unattended-upgrades`, ingesteld in `config/includes.chroot/etc/apt/apt.conf.d/52mijn-debian-updates`. Zelf `apt update && apt upgrade` draaien is niet meer nodig.
+`unattended-upgrades` installs **all** updates (Debian, security and Docker) every day. See `config/includes.chroot/etc/apt/apt.conf.d/52mijn-debian-updates`.
 
-- Het systeem herstart niet automatisch. Een nieuwe kernel gebruik je pas na de volgende herstart.
-- In de live-sessie vanaf USB draaien geen updates.
-- Wat er is bijgewerkt staat in `/var/log/unattended-upgrades/`.
-- GitHub bouwt elke maandag een verse ISO, zodat ook een nieuwe installatie meteen actueel is.
+- The system does not reboot automatically. A new kernel is used after the next reboot.
+- No updates run in the live session.
+- The log is in `/var/log/unattended-upgrades/`.
 
-## Zelf aanpassen
+## Customising
 
-| Wat | Waar |
+| What | Where |
 |---|---|
-| Pakketten toevoegen of verwijderen | `config/package-lists/*.list.chroot` |
-| Bestanden in het systeem zetten (bijv. `/etc/...`) | `config/includes.chroot/` |
-| Standaardbestanden voor nieuwe gebruikers | `config/includes.chroot/etc/skel/` |
-| Scripts die tijdens de build draaien | `config/hooks/normal/*.hook.chroot` |
-| Basisinstellingen (versie, opstartopties, naam) | `auto/config` |
-| Standaardantwoorden voor de installer | `config/includes.installer/preseed.cfg` |
+| Add or remove packages | `config/package-lists/*.list.chroot` |
+| Add files to the system (e.g. `/etc/...`) | `config/includes.chroot/` |
+| Scripts that run during the build | `config/hooks/normal/*.hook.chroot` |
+| Base settings (release, boot options, name) | `auto/config` |
+| Installer defaults | `config/includes.installer/preseed.cfg` |
+| Languages offered in the live session | `config/includes.chroot/usr/local/bin/live-language` |
 
-## Lokaal bouwen
+## Building locally
 
-Hiervoor heb je Docker nodig (bijv. op je Proxmox-host of in een VM):
+Requires Docker:
 
 ```sh
 ./build.sh
 ```
+
+## Disclaimer
+
+Mijn Debian is an unofficial derivative and is not affiliated with or endorsed by the Debian Project. Debian is a registered trademark of Software in the Public Interest, Inc.

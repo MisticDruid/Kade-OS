@@ -1,6 +1,6 @@
 #!/bin/sh
-# Bouw de ISO lokaal in een Debian trixie-container (vereist Docker).
-# Gebruik: ./build.sh            -> bouwt mijn-debian-amd64.hybrid.iso
+# Build the ISO locally in a Debian trixie container (requires Docker).
+# Usage: ./build.sh   -> builds mijn-debian-amd64.hybrid.iso
 set -e
 cd "$(dirname "$0")"
 

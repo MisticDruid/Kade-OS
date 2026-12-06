@@ -1,0 +1,60 @@
+#!/bin/sh
+# Language chooser for the live session.
+# Shown once per boot; restarts the desktop in the chosen language and keyboard layout.
+# Use "--force" (menu entry) to choose again.
+
+grep -qw 'boot=live' /proc/cmdline || exit 0
+FLAG=/run/live-language-chosen
+[ "$1" = "--force" ] || [ ! -e "$FLAG" ] || exit 0
+
+CHOICE=$(zenity --list --title="Language" \
+  --text="Choose your language / Kies je taal / Wähle deine Sprache / Choisissez votre langue" \
+  --column=id --column="Language" --hide-column=1 --print-column=1 \
+  --width=460 --height=620 \
+  "en_US.UTF-8|us"        "English" \
+  "en_GB.UTF-8|gb"        "English (UK)" \
+  "nl_NL.UTF-8|us"        "Nederlands" \
+  "nl_BE.UTF-8|be"        "Nederlands (België)" \
+  "de_DE.UTF-8|de"        "Deutsch" \
+  "fr_FR.UTF-8|fr"        "Français" \
+  "es_ES.UTF-8|es"        "Español" \
+  "it_IT.UTF-8|it"        "Italiano" \
+  "pt_PT.UTF-8|pt"        "Português" \
+  "pt_BR.UTF-8|br"        "Português (Brasil)" \
+  "pl_PL.UTF-8|pl"        "Polski" \
+  "cs_CZ.UTF-8|cz"        "Čeština" \
+  "hu_HU.UTF-8|hu"        "Magyar" \
+  "ro_RO.UTF-8|ro"        "Română" \
+  "sv_SE.UTF-8|se"        "Svenska" \
+  "da_DK.UTF-8|dk"        "Dansk" \
+  "nb_NO.UTF-8|no"        "Norsk" \
+  "fi_FI.UTF-8|fi"        "Suomi" \
+  "el_GR.UTF-8|us,gr"     "Ελληνικά" \
+  "tr_TR.UTF-8|tr"        "Türkçe" \
+  "ru_RU.UTF-8|us,ru"     "Русский" \
+  "uk_UA.UTF-8|us,ua"     "Українська" \
+  "ar_SA.UTF-8|us,ara"    "العربية" \
+  "he_IL.UTF-8|us,il"     "עברית" \
+  "hi_IN.UTF-8|us,in"     "हिन्दी" \
+  "zh_CN.UTF-8|us"        "中文 (简体)" \
+  "zh_TW.UTF-8|us"        "中文 (繁體)" \
+  "ja_JP.UTF-8|jp"        "日本語" \
+  "ko_KR.UTF-8|kr"        "한국어")
+
+if [ -z "$CHOICE" ]; then
+  sudo -n touch "$FLAG"
+  exit 0
+fi
+
+LOCALE=${CHOICE%%|*}
+LAYOUT=${CHOICE#*|}
+OPTIONS=""
+case "$LAYOUT" in *,*) OPTIONS="grp:alt_shift_toggle" ;; esac
+
+sudo -n sh -c "
+  echo 'LANG=$LOCALE' > /etc/default/locale
+  sed -i -e 's/^XKBLAYOUT=.*/XKBLAYOUT=\"$LAYOUT\"/' -e 's/^XKBVARIANT=.*/XKBVARIANT=\"\"/' \
+         -e 's/^XKBOPTIONS=.*/XKBOPTIONS=\"$OPTIONS\"/' /etc/default/keyboard
+  touch '$FLAG'
+  systemctl restart lightdm
+"

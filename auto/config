@@ -1,5 +1,5 @@
 #!/bin/sh
-# Basisinstellingen voor de ISO. Wordt aangeroepen door `lb config`.
+# Base settings for the ISO. Called by `lb config`.
 set -e
 
 lb config noauto \
@@ -19,5 +19,5 @@ lb config noauto \
   --iso-publisher "MisticDruid" \
   --mirror-bootstrap http://deb.debian.org/debian/ \
   --mirror-binary http://deb.debian.org/debian/ \
-  --bootappend-live "boot=live components quiet splash locales=nl_NL.UTF-8 keyboard-layouts=us timezone=Europe/Amsterdam username=gebruiker hostname=mijn-debian" \
+  --bootappend-live "boot=live components quiet splash locales=en_US.UTF-8 keyboard-layouts=us timezone=UTC username=user hostname=mijn-debian" \
   "${@}"

@@ -1,0 +1,7 @@
+# Multilingual support: all locales, translated Firefox, fonts for all scripts
+locales-all
+firefox-esr-l10n-all
+fonts-noto-core
+fonts-noto-cjk
+xdg-user-dirs
+zenity

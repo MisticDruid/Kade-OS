@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Language (live session)
+Name[nl]=Taal (live-sessie)
+Name[de]=Sprache (Live-Sitzung)
+Name[fr]=Langue (session live)
+Name[es]=Idioma (sesión live)
+Comment=Change the language of the live session
+Exec=/usr/local/bin/live-language --force
+Icon=preferences-desktop-locale
+Categories=Settings;

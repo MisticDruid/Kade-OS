@@ -1,17 +1,17 @@
-# live-build output en werkmappen
-.build/
-binary/
-cache/
-chroot/
-local/
-*.iso
-*.contents
-*.files
-*.packages
-*.zsync
-build.log
-config/binary
-config/bootstrap
-config/chroot
-config/common
-config/source
+# live-build output and working directories (anchored to the repo root)
+/.build/
+/binary/
+/cache/
+/chroot/
+/local/
+/*.iso
+/*.contents
+/*.files
+/*.packages
+/*.zsync
+/build.log
+/config/binary
+/config/bootstrap
+/config/chroot
+/config/common
+/config/source

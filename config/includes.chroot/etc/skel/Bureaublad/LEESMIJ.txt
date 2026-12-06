@@ -1,4 +1,0 @@
-Welkom bij Mijn Debian!
-
-- Je zit nu in de live-sessie (gebruiker: gebruiker, geen wachtwoord nodig).
-- Installeren op een schijf: herstart en kies "Graphical install" in het opstartmenu.
