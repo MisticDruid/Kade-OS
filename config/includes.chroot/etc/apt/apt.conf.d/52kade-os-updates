@@ -1,5 +1,5 @@
-// Mijn Debian: installeer automatisch ALLE updates (niet alleen beveiliging),
-// inclusief Docker. Je hoeft zelf geen "apt update && apt upgrade" meer te doen.
+// Kade OS: automatically install ALL updates (not only security updates),
+// including Docker. No need to run "apt update && apt upgrade" yourself.
 Unattended-Upgrade::Origins-Pattern {
         "origin=Debian,codename=${distro_codename},label=Debian";
         "origin=Debian,codename=${distro_codename}-updates,label=Debian";
@@ -8,5 +8,5 @@ Unattended-Upgrade::Origins-Pattern {
 };
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";
-// Niet automatisch herstarten: na een kernel-update gebruik je de nieuwe kernel bij de volgende herstart.
+// No automatic reboot: a new kernel is used after the next reboot.
 Unattended-Upgrade::Automatic-Reboot "false";

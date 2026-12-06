@@ -5,6 +5,6 @@ set -e
 # All locales are provided by locales-all; default system language is English.
 update-locale LANG=en_US.UTF-8
 
-echo "Mijn Debian (based on Debian 13 trixie) \\n \\l" > /etc/issue
+echo "Kade OS (based on Debian 13 trixie) \\n \\l" > /etc/issue
 
 systemctl enable NetworkManager.service || true

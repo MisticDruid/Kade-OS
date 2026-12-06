@@ -1,4 +1,4 @@
-name: ISO bouwen
+name: Build ISO
 
 on:
   push:
@@ -51,12 +51,12 @@ jobs:
           if [ "$(stat -c%s "$ISO")" -gt 2000000000 ]; then
             split -b 1900M -d "$ISO" "$ISO.part-"
             FILES="$FILES $(ls "$ISO".part-*)"
-            NOTE="De ISO is gesplitst. Voeg samen met: cat $ISO.part-* > $ISO"
+            NOTE="The ISO is split into parts. Join with: cat $ISO.part-* > $ISO"
           else
             FILES="$FILES $ISO"
             NOTE=""
           fi
           gh release create "$TAG" $EXTRA --target "$GITHUB_SHA" \
-            --title "Mijn Debian – $TAG" \
-            --notes "Debian 13 (trixie) XFCE live + installer, gebouwd van commit $GITHUB_SHA. $NOTE" \
+            --title "Kade OS – $TAG" \
+            --notes "Kade OS — Debian 13 (trixie) XFCE live + installer, built from commit $GITHUB_SHA. $NOTE" \
             $FILES

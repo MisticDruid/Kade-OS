@@ -1,6 +1,6 @@
-# Mijn Debian
+# Kade OS
 
-A desktop Linux distribution based on **Debian 13 (trixie)** with the **XFCE** desktop.
+*Kade* (Dutch for "quay": where containers are loaded and unloaded) is a desktop Linux distribution based on **Debian 13 (trixie)** with the **XFCE** desktop.
 The ISO runs as a **live system** from USB and includes the graphical **Debian installer**.
 It is built with [live-build](https://live-team.pages.debian.net/live-manual/).
 
@@ -24,15 +24,15 @@ A GitHub release file can be at most 2 GiB. A larger ISO is split into parts. Do
 Linux / macOS:
 
 ```sh
-cat mijn-debian-amd64.hybrid.iso.part-* > mijn-debian-amd64.hybrid.iso
+cat kade-os-amd64.hybrid.iso.part-* > kade-os-amd64.hybrid.iso
 sha256sum -c SHA256SUMS
 ```
 
 Windows (PowerShell):
 
 ```powershell
-cmd /c copy /b mijn-debian-amd64.hybrid.iso.part-00 + mijn-debian-amd64.hybrid.iso.part-01 mijn-debian-amd64.hybrid.iso
-(Get-FileHash .\mijn-debian-amd64.hybrid.iso -Algorithm SHA256).Hash
+cmd /c copy /b kade-os-amd64.hybrid.iso.part-00 + kade-os-amd64.hybrid.iso.part-01 kade-os-amd64.hybrid.iso
+(Get-FileHash .\kade-os-amd64.hybrid.iso -Algorithm SHA256).Hash
 Get-Content .\SHA256SUMS
 ```
 
@@ -54,7 +54,7 @@ The live user and the user created during installation are in the `docker` group
 
 ## Automatic updates
 
-`unattended-upgrades` installs **all** updates (Debian, security and Docker) every day. See `config/includes.chroot/etc/apt/apt.conf.d/52mijn-debian-updates`.
+`unattended-upgrades` installs **all** updates (Debian, security and Docker) every day. See `config/includes.chroot/etc/apt/apt.conf.d/52kade-os-updates`.
 
 - The system does not reboot automatically. A new kernel is used after the next reboot.
 - No updates run in the live session.
@@ -81,4 +81,4 @@ Requires Docker:
 
 ## Disclaimer
 
-Mijn Debian is an unofficial derivative and is not affiliated with or endorsed by the Debian Project. Debian is a registered trademark of Software in the Public Interest, Inc.
+Kade OS is an unofficial derivative and is not affiliated with or endorsed by the Debian Project. Debian is a registered trademark of Software in the Public Interest, Inc.
