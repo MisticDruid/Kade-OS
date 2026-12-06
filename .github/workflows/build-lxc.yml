@@ -1,0 +1,52 @@
+name: Server LXC template
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths:
+      - "lxc/**"
+      - "build-lxc.sh"
+      - "config/hooks/normal/0200-docker.hook.chroot"
+      - "config/includes.chroot/etc/apt/apt.conf.d/**"
+      - ".github/workflows/build-lxc.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "47 3 * * 1"   # every Monday 03:47 UTC a fresh template
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lxc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build server LXC template
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Kade OS Server LXC template
+        run: ./build-lxc.sh
+
+      - name: Checksum
+        run: sha256sum kade-os-server_13_amd64.tar.zst | tee SHA256SUMS
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            TAG="server-$GITHUB_REF_NAME"; EXTRA=""
+          else
+            TAG="server-${GITHUB_REF_NAME//\//-}"; EXTRA="--prerelease"
+          fi
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" $EXTRA --target "$GITHUB_SHA" \
+            --title "Kade OS Server (LXC) – ${TAG#server-}" \
+            --notes "Kade OS Server — Debian 13 (trixie) LXC container template for Proxmox with Docker and automatic updates, built from commit $GITHUB_SHA. For Docker enable the container features nesting and keyctl." \
+            kade-os-server_13_amd64.tar.zst SHA256SUMS

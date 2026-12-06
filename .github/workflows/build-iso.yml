@@ -1,13 +1,17 @@
-name: Build ISO
+name: Desktop ISO
 
 on:
   push:
     branches: ["**"]
     tags: ["v*"]
-    paths-ignore: ["**.md"]
+    paths:
+      - "auto/**"
+      - "config/**"
+      - "build.sh"
+      - ".github/workflows/build-iso.yml"
   workflow_dispatch:
   schedule:
-    - cron: "17 3 * * 1"   # elke maandag 03:17 UTC een verse ISO
+    - cron: "17 3 * * 1"   # every Monday 03:17 UTC a fresh ISO
 
 permissions:
   contents: write
@@ -18,67 +22,46 @@ concurrency:
 
 jobs:
   build:
-    name: Build ISO (desktop)
+    name: Build desktop ISO
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
-      - name: Schijfruimte vrijmaken
+      - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
 
-      - name: ISO bouwen in Debian trixie-container
+      - name: Build ISO in a Debian trixie container
         run: ./build.sh
 
-      - name: Checksum maken
+      - name: Checksum
         run: sha256sum *.iso | tee SHA256SUMS
 
-      - name: Publiceren als GitHub-release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           ISO=$(ls *.iso | head -n1)
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            TAG="$GITHUB_REF_NAME"; EXTRA=""
+            TAG="desktop-$GITHUB_REF_NAME"; EXTRA="--latest"
           else
-            TAG="build-${GITHUB_REF_NAME//\//-}"; EXTRA="--prerelease"
-            gh release delete "$TAG" --yes --cleanup-tag || true
+            TAG="desktop-${GITHUB_REF_NAME//\//-}"; EXTRA="--prerelease"
           fi
+          gh release delete "$TAG" --yes --cleanup-tag || true
           FILES="SHA256SUMS"
-          # Release-bestanden mogen maximaal 2 GiB zijn: grotere ISO's worden gesplitst.
+          # Release files can be at most 2 GiB: larger ISOs are split.
           if [ "$(stat -c%s "$ISO")" -gt 2000000000 ]; then
             split -b 1900M -d "$ISO" "$ISO.part-"
             FILES="$FILES $(ls "$ISO".part-*)"
-            NOTE="The ISO is split into parts. Join with: cat $ISO.part-* > $ISO"
+            NOTE="The ISO is split into parts. Join with: cat $ISO.part-* > $ISO (Windows: copy /b $ISO.part-00 + $ISO.part-01 $ISO)"
           else
             FILES="$FILES $ISO"
             NOTE=""
           fi
           gh release create "$TAG" $EXTRA --target "$GITHUB_SHA" \
-            --title "Kade OS – $TAG" \
-            --notes "Kade OS — Debian 13 (trixie) XFCE live + installer, built from commit $GITHUB_SHA. $NOTE" \
+            --title "Kade OS Desktop – ${TAG#desktop-}" \
+            --notes "Kade OS Desktop — Debian 13 (trixie) XFCE live system + installer, built from commit $GITHUB_SHA. $NOTE" \
             $FILES
-
-  build-lxc:
-    name: Build LXC template (server)
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build Kade OS Server LXC template
-        run: ./build-lxc.sh
-
-      - name: Add to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -e
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="build-${GITHUB_REF_NAME//\//-}"; fi
-          F=kade-os-server_13_amd64.tar.zst
-          sha256sum "$F" > SHA256SUMS-lxc
-          gh release upload "$TAG" "$F" SHA256SUMS-lxc --clobber
