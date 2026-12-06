@@ -26,7 +26,7 @@ apt-get -y full-upgrade
 sh /tmp/0200-docker.hook.chroot
 
 # Default language English; all other locales are available via locales-all
-update-locale LANG=en_US.UTF-8
+echo "LANG=en_US.UTF-8" > /etc/default/locale
 
 # Login banner
 cat > /etc/motd <<MOTD
@@ -35,7 +35,7 @@ cat > /etc/motd <<MOTD
 
   - Docker:   docker run hello-world  |  docker compose up -d
   - Updates:  installed automatically every day (see /var/log/unattended-upgrades/)
-  - Language: sudo update-locale LANG=nl_NL.UTF-8  (then log in again)
+  - Language: echo LANG=nl_NL.UTF-8 > /etc/default/locale  (then log in again)
 
 MOTD
 echo "Kade OS Server (based on Debian 13 trixie) \\n \\l" > /etc/issue

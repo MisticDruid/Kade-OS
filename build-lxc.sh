@@ -18,7 +18,7 @@ docker run --rm --privileged \
     # Prepare chroot
     cp /etc/resolv.conf "$R/etc/resolv.conf"
     printf "#!/bin/sh\nexit 101\n" > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
-    mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"
+    mount -t proc proc "$R/proc"; mount -t sysfs sys "$R/sys"; mount --bind /dev "$R/dev"; mount --bind /dev/pts "$R/dev/pts"
 
     # Shared config with the desktop ISO: automatic updates
     cp config/includes.chroot/etc/apt/apt.conf.d/20auto-upgrades \
@@ -26,7 +26,7 @@ docker run --rm --privileged \
     cp config/hooks/normal/0200-docker.hook.chroot lxc/setup.sh "$R/tmp/"
     chroot "$R" sh /tmp/setup.sh
 
-    umount "$R/dev" "$R/sys" "$R/proc"
+    umount "$R/dev/pts" "$R/dev" "$R/sys" "$R/proc"
     rm -f "$R/usr/sbin/policy-rc.d"
     : > "$R/etc/resolv.conf"
 

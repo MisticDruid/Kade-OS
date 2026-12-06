@@ -71,7 +71,7 @@ The **`server-main`** release contains **`kade-os-server_13_amd64.tar.zst`**: a 
 
 4. Start the container and log in as `root`.
 
-Change the language with `update-locale LANG=nl_NL.UTF-8` and log in again.
+Change the language with `echo LANG=nl_NL.UTF-8 > /etc/default/locale` and log in again.
 
 Build it locally with `./build-lxc.sh` (Docker is required).
 
