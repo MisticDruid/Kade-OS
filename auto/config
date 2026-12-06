@@ -13,6 +13,8 @@ lb config noauto \
   --security true \
   --updates true \
   --memtest none \
+  --firmware-binary false \
+  --chroot-squashfs-compression-type xz \
   --image-name kade-os \
   --iso-application "Kade OS" \
   --iso-volume "KADE_OS" \

@@ -54,7 +54,7 @@ jobs:
           gh release delete "$TAG" --yes --cleanup-tag || true
           FILES="SHA256SUMS"
           # Release files can be at most 2 GiB: larger ISOs are split.
-          if [ "$(stat -c%s "$ISO")" -gt 2000000000 ]; then
+          if [ "$(stat -c%s "$ISO")" -gt 2140000000 ]; then
             split -b 1900M -d "$ISO" "$ISO.part-"
             FILES="$FILES $(ls "$ISO".part-*)"
             NOTE="The ISO is split into parts. Join with: cat $ISO.part-* > $ISO (Windows: copy /b $ISO.part-00 + $ISO.part-01 $ISO)"
