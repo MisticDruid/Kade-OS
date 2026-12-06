@@ -1,0 +1,23 @@
+# Kade OS Server (LXC) — packages installed on top of Debian minbase
+systemd-sysv
+ifupdown
+isc-dhcp-client
+iproute2
+iputils-ping
+openssh-server
+sudo
+ca-certificates
+curl
+wget
+gnupg
+less
+nano
+vim-tiny
+htop
+bash-completion
+cron
+logrotate
+tzdata
+locales-all
+unattended-upgrades
+apt-transport-https

@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    name: Build ISO (desktop)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -60,3 +61,24 @@ jobs:
             --title "Kade OS – $TAG" \
             --notes "Kade OS — Debian 13 (trixie) XFCE live + installer, built from commit $GITHUB_SHA. $NOTE" \
             $FILES
+
+  build-lxc:
+    name: Build LXC template (server)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Kade OS Server LXC template
+        run: ./build-lxc.sh
+
+      - name: Add to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="build-${GITHUB_REF_NAME//\//-}"; fi
+          F=kade-os-server_13_amd64.tar.zst
+          sha256sum "$F" > SHA256SUMS-lxc
+          gh release upload "$TAG" "$F" SHA256SUMS-lxc --clobber

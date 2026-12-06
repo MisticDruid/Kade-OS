@@ -44,6 +44,32 @@ Write the ISO to a USB stick with [balenaEtcher](https://etcher.balena.io/), [Ve
 - **Live system**: choose *Live system* in the boot menu. After start-up you choose your language; the desktop restarts in that language and keyboard layout. You can change it later via *Settings → Language (live session)*. The live user is `user` and needs no password.
 - **Install**: choose *Graphical install*. The installer asks for your language, country, keyboard and time zone, and the installed system uses them.
 
+## Kade OS Server (LXC template for Proxmox)
+
+Every release also contains **`kade-os-server_13_amd64.tar.zst`**: a Proxmox LXC container template without a desktop. It has the same base as the desktop:
+
+- Debian 13 (trixie), minimal
+- Docker Engine + Docker Compose (official Docker repository)
+- Automatic daily updates for Debian, security fixes and Docker
+- All languages available (`locales-all`), English by default
+- SSH server, `sudo`, `curl`, `nano`, `htop`
+
+### Install on Proxmox
+
+1. In Proxmox, open your storage → **CT Templates** → **Download from URL**, and paste the URL of `kade-os-server_13_amd64.tar.zst` from the release. Or download the file and use **Upload**.
+2. Click **Create CT** and choose the template. Proxmox sets the hostname, network, root password and SSH keys.
+3. **For Docker**, open *Options → Features* on the container and enable **nesting** and **keyctl**. Or run on the Proxmox host:
+
+   ```sh
+   pct set <CTID> --features nesting=1,keyctl=1
+   ```
+
+4. Start the container and log in as `root`.
+
+Change the language with `update-locale LANG=nl_NL.UTF-8` and log in again.
+
+Build it locally with `./build-lxc.sh` (Docker is required).
+
 ## Docker
 
 ```sh
