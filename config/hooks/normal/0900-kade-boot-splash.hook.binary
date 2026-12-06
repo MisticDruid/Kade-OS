@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs in binary/ after the bootloaders are installed: Kade OS boot menu background.
+set -e
+ART=../artwork/boot
+for f in $(find . -name 'splash.png' -not -path './live/*'); do
+  case "$f" in
+    *isolinux*|*syslinux*) cp "$ART/splash-640x480.png" "$f" ;;
+    *) cp "$ART/splash-1920x1080.png" "$f" ;;
+  esac
+  echo "Kade OS splash -> $f"
+done

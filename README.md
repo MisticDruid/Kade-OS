@@ -8,6 +8,8 @@ It is built with [live-build](https://live-team.pages.debian.net/live-manual/).
 
 - **XFCE desktop** with Firefox, file manager, text editor, image viewer, Wi-Fi, Bluetooth and sound
 - **Multilingual**: all locales, Firefox in every language, fonts for all scripts (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Chinese, Japanese, Korean)
+- **App store**: GNOME Software with Debian packages and [Flathub](https://flathub.org) apps
+- **Kade OS look**: own wallpaper, boot menu, boot animation and logo
 - **Docker Engine + Docker Compose** from the official Docker repository
 - **Automatic updates**: an installed system installs all Debian and Docker updates by itself every day
 - **VM-ready**: QEMU guest agent and SPICE agent for Proxmox/KVM
@@ -101,6 +103,7 @@ The live user and the user created during installation are in the `docker` group
 | Scripts that run during the build | `config/hooks/normal/*.hook.chroot` |
 | Base settings (release, boot options, name) | `auto/config` |
 | Installer defaults | `config/includes.installer/preseed.cfg` |
+| Logo, boot screens (sources in `artwork/`) | `artwork/boot/`, `config/includes.chroot/usr/share/plymouth/themes/kade-os/` |
 | Wallpaper (source: `artwork/kade-os-wallpaper.svg`) | `config/includes.chroot/usr/share/backgrounds/kade-os/` |
 | Languages offered in the live session | `config/includes.chroot/usr/local/bin/live-language` |
 

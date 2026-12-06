@@ -1,0 +1,18 @@
+#!/bin/sh
+# Kade OS boot animation (Plymouth) and app store (GNOME Software + Flathub).
+set -e
+
+# Plymouth theme based on Debian's "spinner" theme, with the Kade OS logo
+T=/usr/share/plymouth/themes/kade-os
+for f in /usr/share/plymouth/themes/spinner/*.png; do
+  [ "$(basename "$f")" = "watermark.png" ] || cp "$f" "$T/"
+done
+sed -e 's/^Name=.*/Name=Kade OS/' \
+    -e 's|/usr/share/plymouth/themes/spinner|/usr/share/plymouth/themes/kade-os|g' \
+    -e 's/^BackgroundStartColor=.*/BackgroundStartColor=0x0d3150/' \
+    -e 's/^BackgroundEndColor=.*/BackgroundEndColor=0x04101f/' \
+    /usr/share/plymouth/themes/spinner/spinner.plymouth > "$T/kade-os.plymouth"
+plymouth-set-default-theme kade-os
+
+# App store: Flathub as app source for GNOME Software
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

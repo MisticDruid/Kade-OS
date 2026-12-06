@@ -1,0 +1,9 @@
+# Boot animation
+plymouth
+plymouth-themes
+
+# App store: GNOME Software with Debian packages and Flathub apps
+gnome-software
+gnome-software-plugin-flatpak
+flatpak
+packagekit

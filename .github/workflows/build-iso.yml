@@ -8,6 +8,7 @@ on:
       - "auto/**"
       - "config/**"
       - "build.sh"
+      - "artwork/**"
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
   schedule:
