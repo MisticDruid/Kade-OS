@@ -1,0 +1,16 @@
+#!/bin/sh
+# Sets the Kade OS wallpaper on every monitor and workspace, once per user.
+# After that the user's own choice is never overwritten.
+FLAG="$HOME/.config/kade-os/wallpaper-set"
+IMG=/usr/share/backgrounds/kade-os/kade-os.png
+[ -e "$FLAG" ] && exit 0
+command -v xfconf-query >/dev/null || exit 0
+sleep 2
+for MON in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}') Virtual-1 Virtual1 default; do
+  for WS in 0 1 2 3; do
+    P="/backdrop/screen0/monitor$MON/workspace$WS"
+    xfconf-query -c xfce4-desktop -p "$P/last-image" -n -t string -s "$IMG"
+    xfconf-query -c xfce4-desktop -p "$P/image-style" -n -t int -s 5
+  done
+done
+mkdir -p "$(dirname "$FLAG")" && touch "$FLAG"

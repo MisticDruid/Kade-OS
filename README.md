@@ -101,6 +101,7 @@ The live user and the user created during installation are in the `docker` group
 | Scripts that run during the build | `config/hooks/normal/*.hook.chroot` |
 | Base settings (release, boot options, name) | `auto/config` |
 | Installer defaults | `config/includes.installer/preseed.cfg` |
+| Wallpaper (source: `artwork/kade-os-wallpaper.svg`) | `config/includes.chroot/usr/share/backgrounds/kade-os/` |
 | Languages offered in the live session | `config/includes.chroot/usr/local/bin/live-language` |
 
 ## Building locally

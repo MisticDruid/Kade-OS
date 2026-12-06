@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Kade OS wallpaper
+Exec=/usr/local/bin/kade-set-wallpaper
+NoDisplay=true
+OnlyShowIn=XFCE;
