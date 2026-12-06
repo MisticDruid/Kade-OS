@@ -115,6 +115,14 @@ Requires Docker:
 ./build.sh
 ```
 
+## License
+
+- **Build configuration and scripts**: [GNU General Public License v3.0](LICENSE). You may use, change and share them, as long as derived work is also GPL-3.0.
+- **Artwork** (logo, wallpaper, boot screens): [Creative Commons Attribution-ShareAlike 4.0](LICENSE-ARTWORK.txt). You may use and change it with credit to the Kade OS Project, under the same license.
+- **Software in the ISO and LXC template** keeps its own license (Debian, Docker, Firefox and others).
+
+Copyright © 2026 The Kade OS Project.
+
 ## Disclaimer
 
-Kade OS is an unofficial derivative and is not affiliated with or endorsed by the Debian Project. Debian is a registered trademark of Software in the Public Interest, Inc.
+Kade OS is an unofficial derivative and is not affiliated with or endorsed by the Debian Project or Docker, Inc. Debian is a registered trademark of Software in the Public Interest, Inc. Docker is a trademark of Docker, Inc.
