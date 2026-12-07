@@ -1,0 +1,47 @@
+name: Kade AI test
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "config/includes.chroot/usr/local/bin/kade-ai"
+      - ".github/workflows/test-kade-ai.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Start Kade AI and ask it a question
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kade-ai
+        run: sudo install -m 755 config/includes.chroot/usr/local/bin/kade-ai /usr/local/bin/kade-ai
+
+      - name: kade-ai start (with a small model to keep the test fast)
+        env:
+          KADE_AI_MODEL: qwen3:0.6b
+        run: kade-ai start
+
+      - name: kade-ai status and models
+        run: |
+          kade-ai status
+          kade-ai models | tee models.txt
+          grep -q "qwen3:0.6b" models.txt
+
+      - name: The chat page answers
+        run: curl -fsS http://localhost:3000/ | grep -qi "<html"
+
+      - name: The model answers a question
+        run: |
+          sudo docker compose -f /opt/kade-ai/compose.yml exec -T ollama \
+            ollama run qwen3:0.6b "Reply with one word: hello" | tee answer.txt
+          test -s answer.txt
+
+      - name: kade-ai stop
+        run: kade-ai stop
+
+      - name: Logs on failure
+        if: failure()
+        run: sudo docker compose -f /opt/kade-ai/compose.yml logs --tail 200 || true

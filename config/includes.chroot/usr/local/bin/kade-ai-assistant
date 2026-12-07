@@ -1,0 +1,54 @@
+#!/bin/sh
+# Kade AI on the desktop: opens your private AI chat, and sets it up the first time.
+if [ -z "${KADE_AI_PORT:-}" ] && [ -r /opt/kade-ai/settings ]; then . /opt/kade-ai/settings; fi
+PORT="${KADE_AI_PORT:-3000}"
+URL="http://localhost:$PORT"
+
+open_chat() {
+  # Prefer an app-like window; fall back to the default browser.
+  if command -v firefox >/dev/null; then
+    exec firefox --new-window "$URL"
+  fi
+  exec xdg-open "$URL"
+}
+
+if [ "${1:-}" = "--open" ]; then
+  open_chat
+fi
+
+# Already running? Then just open it.
+if curl -fsS "$URL/health" >/dev/null 2>&1; then
+  open_chat
+fi
+
+# Installed but stopped (e.g. stopped by the user): start again in the background.
+if [ -f /opt/kade-ai/compose.yml ]; then
+  TEXT="Starting Kade AI..."
+else
+  LIVE=""
+  if grep -qw "boot=live" /proc/cmdline 2>/dev/null; then
+    LIVE="
+
+<b>Note:</b> you are running the live system. Everything is downloaded into memory and lost when you restart. Kade AI works best after installing Kade OS."
+  fi
+  zenity --question --width=460 --title="Kade AI" --icon-name=kade-ai \
+    --ok-label="Set up Kade AI" --cancel-label="Not now" \
+    --text="<big><b>Kade AI – your private AI assistant</b></big>
+
+Kade AI runs completely on this computer. Your questions and chats are <b>not</b> sent to an online AI service, and you do not need an account anywhere.
+
+The first time, about <b>6 GB</b> is downloaded (the chat program and an AI model). You need about 8 GB of memory (RAM).$LIVE" || exit 0
+  TEXT="Setting up Kade AI..."
+fi
+
+# Run the setup in a terminal so the download progress is visible, then open the chat.
+exec xfce4-terminal --title="Kade AI" -x sh -c "
+echo '$TEXT'; echo
+if sudo kade-ai start; then
+  echo; echo 'Opening Kade AI in your browser...'
+  setsid kade-ai-assistant --open >/dev/null 2>&1 &
+  sleep 5
+else
+  echo; echo 'Something went wrong. Check your internet connection and try again.'
+  echo 'Press Enter to close this window.'; read -r _
+fi"

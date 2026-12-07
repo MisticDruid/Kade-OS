@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Kade AI
+GenericName=Private AI assistant
+GenericName[nl]=Privé AI-assistent
+GenericName[de]=Privater KI-Assistent
+GenericName[fr]=Assistant IA privé
+GenericName[es]=Asistente de IA privado
+Comment=Chat with an AI that runs completely on your own computer
+Comment[nl]=Chat met een AI die volledig op je eigen computer draait
+Comment[de]=Mit einer KI chatten, die komplett auf deinem eigenen Computer läuft
+Comment[fr]=Discutez avec une IA qui fonctionne entièrement sur votre ordinateur
+Comment[es]=Chatea con una IA que funciona completamente en tu propio ordenador
+Exec=kade-ai-assistant
+Icon=kade-ai
+Terminal=false
+Categories=Utility;Office;Chat;
+Keywords=AI;KI;IA;chat;assistant;LLM;Ollama;
+StartupNotify=true

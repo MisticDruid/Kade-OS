@@ -23,6 +23,8 @@ docker run --rm --privileged \
     # Shared config with the desktop ISO: automatic updates
     cp config/includes.chroot/etc/apt/apt.conf.d/20auto-upgrades \
        config/includes.chroot/etc/apt/apt.conf.d/52kade-os-updates "$R/etc/apt/apt.conf.d/"
+    # Shared with the desktop ISO: Kade AI (private AI chat with Docker)
+    install -m 755 config/includes.chroot/usr/local/bin/kade-ai "$R/usr/local/bin/kade-ai"
     cp config/hooks/normal/0200-docker.hook.chroot lxc/setup.sh "$R/tmp/"
     chroot "$R" sh /tmp/setup.sh
 

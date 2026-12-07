@@ -9,6 +9,7 @@ on:
       - "build-lxc.sh"
       - "config/hooks/normal/0200-docker.hook.chroot"
       - "config/includes.chroot/etc/apt/apt.conf.d/**"
+      - "config/includes.chroot/usr/local/bin/kade-ai"
       - ".github/workflows/build-lxc.yml"
   workflow_dispatch:
   schedule:

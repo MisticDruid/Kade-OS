@@ -1,0 +1,148 @@
+#!/bin/sh
+# Kade AI – your own private AI chat, running on this machine.
+# Ollama (runs the AI models) + Open WebUI (chat page in the browser), with Docker.
+# Nothing is sent to an online AI service: models and chats stay on this machine.
+set -e
+
+DIR=/opt/kade-ai
+# A port chosen once with KADE_AI_PORT is remembered in $DIR/settings.
+if [ -z "${KADE_AI_PORT:-}" ] && [ -r "$DIR/settings" ]; then . "$DIR/settings"; fi
+PORT="${KADE_AI_PORT:-3000}"
+MODEL="${KADE_AI_MODEL:-qwen3:4b}"
+
+usage() {
+  cat <<EOF
+Kade AI – private AI chat (Ollama + Open WebUI)
+
+Usage: kade-ai <command>
+
+  start          download (first time) and start Kade AI, with the default model ($MODEL)
+  stop           stop Kade AI (your chats and models are kept)
+  status         show whether Kade AI is running and where to open it
+  update         update Kade AI to the newest version
+  model <name>   download an extra model, e.g. kade-ai model llama3.2:3b
+  models         list the downloaded models
+  logs           show the logs
+
+Settings (environment variables): KADE_AI_PORT (default 3000), KADE_AI_MODEL (default qwen3:4b).
+Models: https://ollama.com/library – needs about 8 GB RAM and 15 GB free disk space.
+EOF
+}
+
+# Kade AI keeps its settings in /opt/kade-ai, so it runs as root (asks for your password).
+need_docker() {
+  if [ "$(id -u)" -ne 0 ]; then exec sudo -E "$0" "$@"; fi
+  if ! docker info >/dev/null 2>&1; then
+    echo "Docker is not running. Start it with: systemctl start docker" >&2
+    exit 1
+  fi
+}
+
+write_compose() {
+  mkdir -p "$DIR"
+  cat > "$DIR/compose.yml" <<'EOF'
+# Managed by kade-ai – changes are overwritten by "kade-ai start/update".
+name: kade-ai
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "${KADE_AI_PORT:-3000}:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_NAME=Kade AI
+    volumes:
+      - open-webui:/app/backend/data
+volumes:
+  ollama: {}
+  open-webui: {}
+EOF
+  echo "KADE_AI_PORT=$PORT" > "$DIR/settings"
+}
+
+dc() { KADE_AI_PORT="$PORT" docker compose -f "$DIR/compose.yml" "$@"; }
+
+address() {
+  IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+  echo "http://${IP:-localhost}:$PORT"
+}
+
+wait_ready() {
+  printf "Waiting for Kade AI to start"
+  i=0
+  until curl -fsS "http://localhost:$PORT/health" >/dev/null 2>&1; do
+    i=$((i + 1))
+    if [ "$i" -gt 150 ]; then echo; echo "Kade AI did not start in time. See: kade-ai logs" >&2; exit 1; fi
+    printf "."; sleep 2
+  done
+  echo " ready."
+}
+
+has_models() { dc exec -T ollama ollama list 2>/dev/null | awk 'NR>1' | grep -q .; }
+
+case "${1:-}" in
+  start)
+    need_docker "$@"
+    write_compose
+    echo "Starting Kade AI (the first time this downloads a few GB)..."
+    dc up -d
+    if ! has_models; then
+      echo "Downloading the default AI model: $MODEL"
+      dc exec -T ollama ollama pull "$MODEL"
+    fi
+    wait_ready
+    echo
+    echo "Kade AI is running. Open in your browser: $(address)"
+    echo "The first account you create there becomes the administrator."
+    ;;
+  stop)
+    need_docker "$@"
+    dc down
+    echo "Kade AI stopped. Your chats and models are kept."
+    ;;
+  status)
+    need_docker "$@"
+    if [ -f "$DIR/compose.yml" ] && dc ps --status running -q | grep -q .; then
+      echo "Kade AI is running: $(address)"
+      dc ps
+    else
+      echo "Kade AI is not running. Start it with: kade-ai start"
+    fi
+    ;;
+  update)
+    need_docker "$@"
+    write_compose
+    dc pull
+    dc up -d
+    docker image prune -f >/dev/null
+    echo "Kade AI is up to date."
+    ;;
+  model)
+    need_docker "$@"
+    [ -n "${2:-}" ] || { echo "Usage: kade-ai model <name>   (see https://ollama.com/library)" >&2; exit 1; }
+    dc exec -T ollama ollama pull "$2"
+    ;;
+  models)
+    need_docker "$@"
+    dc exec -T ollama ollama list
+    ;;
+  logs)
+    need_docker "$@"
+    dc logs --tail 100 -f
+    ;;
+  ""|-h|--help|help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

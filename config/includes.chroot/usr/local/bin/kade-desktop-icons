@@ -1,0 +1,16 @@
+#!/bin/sh
+# Puts the Kade AI launcher on the desktop, once per user.
+# If the user deletes it, it is not put back.
+FLAG="$HOME/.config/kade-os/desktop-icons-set"
+[ -e "$FLAG" ] && exit 0
+sleep 3
+command -v xdg-user-dirs-update >/dev/null && xdg-user-dirs-update
+DESKTOP=$(xdg-user-dir DESKTOP 2>/dev/null)
+[ -n "$DESKTOP" ] || DESKTOP="$HOME/Desktop"
+mkdir -p "$DESKTOP"
+F="$DESKTOP/kade-ai.desktop"
+cp /usr/share/applications/kade-ai.desktop "$F"
+chmod +x "$F"
+# Mark the launcher as trusted, so Xfce starts it without a warning.
+gio set -t string "$F" metadata::xfce-exe-checksum "$(sha256sum "$F" | cut -d' ' -f1)" 2>/dev/null || true
+mkdir -p "$(dirname "$FLAG")" && touch "$FLAG"

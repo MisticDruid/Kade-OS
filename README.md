@@ -6,6 +6,7 @@ It is built with [live-build](https://live-team.pages.debian.net/live-manual/).
 
 ## Features
 
+- **Kade AI**: your own private AI assistant, one click away. It runs completely on your computer, with no account and no data sent to an online AI service
 - **XFCE desktop** with Firefox, file manager, text editor, image viewer, Wi-Fi, Bluetooth and sound
 - **Multilingual**: all locales, Firefox in every language, fonts for all scripts (Latin, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Chinese, Japanese, Korean)
 - **App store**: GNOME Software with Debian packages and [Flathub](https://flathub.org) apps
@@ -76,6 +77,28 @@ The **`server-…`** release (currently `server-1.0`) contains **`kade-os-server
 Change the language with `echo LANG=nl_NL.UTF-8 > /etc/default/locale` and log in again.
 
 Build it locally with `./build-lxc.sh` (Docker is required).
+
+## Kade AI
+
+Kade AI is a private AI chat that runs on your own machine: [Ollama](https://ollama.com) runs the AI models and [Open WebUI](https://openwebui.com) gives you a chat page in the browser.
+Everything runs in Docker. Your questions, chats and models stay on your machine.
+
+- **Desktop:** double-click **Kade AI** on the desktop (or find it in the menu). The first time it sets itself up and downloads about 6 GB, then the chat opens in Firefox.
+- **Server (LXC):** run `kade-ai start` and open `http://<container-ip>:3000` from any device in your network.
+
+The first account you create on the chat page becomes the administrator.
+Recommended: 8 GB RAM and 15 GB free disk space. In Proxmox, give the container at least 20 GB of disk.
+
+| Command | What it does |
+|---|---|
+| `kade-ai start` | Download (first time) and start Kade AI with the default model `qwen3:4b` |
+| `kade-ai stop` | Stop Kade AI; chats and models are kept |
+| `kade-ai status` | Show whether it is running and the address |
+| `kade-ai update` | Update to the newest version |
+| `kade-ai model llama3.2:3b` | Download another model (see the [Ollama library](https://ollama.com/library)) |
+| `kade-ai models` | List downloaded models |
+
+Settings: `KADE_AI_PORT` (default `3000`) and `KADE_AI_MODEL` (default `qwen3:4b`), e.g. `sudo KADE_AI_PORT=8080 kade-ai start`.
 
 ## Docker
 

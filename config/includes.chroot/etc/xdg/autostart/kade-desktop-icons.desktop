@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Kade OS desktop icons
+Exec=kade-desktop-icons
+NoDisplay=true
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

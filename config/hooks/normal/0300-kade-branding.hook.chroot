@@ -16,3 +16,6 @@ plymouth-set-default-theme kade-os
 
 # App store: Flathub as app source for GNOME Software
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+# Kade AI icon
+gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true

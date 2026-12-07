@@ -34,6 +34,7 @@ cat > /etc/motd <<MOTD
   Kade OS Server (based on Debian 13 trixie)
 
   - Docker:   docker run hello-world  |  docker compose up -d
+  - Kade AI:  kade-ai start   (your own private AI chat in the browser, port 3000)
   - Updates:  installed automatically every day (see /var/log/unattended-upgrades/)
   - Language: echo LANG=nl_NL.UTF-8 > /etc/default/locale  (then log in again)
 
