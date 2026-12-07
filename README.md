@@ -138,6 +138,19 @@ Requires Docker:
 ./build.sh
 ```
 
+## How Kade OS is made
+
+Kade OS is a hobby project by one person. It was built with a lot of help from an AI coding assistant, and every change is tested in a virtual machine on Proxmox.
+
+You don't have to trust it blindly. Everything can be checked:
+
+- **Unmodified Debian packages.** Kade OS installs packages straight from the official Debian archive (deb.debian.org) and Docker from Docker's official repository (download.docker.com). There is no Kade OS package repository and no package is changed.
+- **Small, readable additions.** Everything Kade OS adds is in this repository: configuration files, artwork and a few short shell scripts, mainly in [`config/includes.chroot/`](config/includes.chroot), [`config/hooks/`](config/hooks) and [`lxc/`](lxc).
+- **Built in public.** Every ISO and LXC template is built by [GitHub Actions](.github/workflows) from this repository. The build logs are public, and every release has a `SHA256SUMS` file to check your download.
+- **Build it yourself.** With `./build.sh` (desktop) or `./build-lxc.sh` (server) you get the same images on your own machine.
+
+Found a problem or have an idea? Please [open an issue](https://github.com/MisticDruid/Kade-OS/issues). Feedback is very welcome.
+
 ## License
 
 - **Build configuration and scripts**: [GNU General Public License v3.0](LICENSE). You may use, change and share them, as long as derived work is also GPL-3.0.
