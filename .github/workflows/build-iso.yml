@@ -3,7 +3,7 @@ name: Desktop ISO
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
+    tags: ["v*", "[0-9]*"]
     paths:
       - "auto/**"
       - "config/**"
@@ -12,14 +12,15 @@ on:
       - ".github/workflows/build-iso.yml"
   workflow_dispatch:
   schedule:
-    - cron: "17 3 * * 1"   # every Monday 03:17 UTC a fresh ISO
+    - cron: "17 3 * * 1"   # every Monday 03:17 UTC: refresh the newest version
 
 permissions:
   contents: write
 
 concurrency:
-  group: iso-${{ github.ref }}
-  cancel-in-progress: true
+  # Test builds per branch; all release builds share one queue.
+  group: iso-${{ (github.event_name == 'push' && github.ref_type == 'branch') && github.ref || 'release' }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 jobs:
   build:
@@ -28,6 +29,33 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Which version to build:
+      # - a version tag (push, or a manual run on a tag) -> build and publish that version
+      # - the weekly run, or a manual run on a branch -> rebuild the newest version,
+      #   so its download always contains the latest Debian and Docker updates
+      # - a normal push to a branch -> test build only, nothing is published
+      - name: Pick version
+        run: |
+          set -e
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="$GITHUB_REF_NAME"; PUBLISH=true
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            VERSION=""; PUBLISH=false
+          else
+            VERSION=$(git tag --list 'v[0-9]*' '[0-9]*' | sort -V | tail -n1)
+            if [ -n "$VERSION" ]; then
+              PUBLISH=true; git checkout -q "refs/tags/$VERSION"
+            else
+              PUBLISH=false
+            fi
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "PUBLISH=$PUBLISH" >> "$GITHUB_ENV"
+          echo "COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "Version: ${VERSION:-none (test build)} - publish: $PUBLISH"
 
       - name: Free disk space
         run: |
@@ -41,17 +69,13 @@ jobs:
         run: sha256sum *.iso | tee SHA256SUMS
 
       - name: Publish release
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
+          TAG="desktop-$VERSION"
           ISO=$(ls *.iso | head -n1)
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            TAG="desktop-$GITHUB_REF_NAME"; EXTRA="--latest"
-          else
-            TAG="desktop-${GITHUB_REF_NAME//\//-}"; EXTRA="--prerelease"
-          fi
-          gh release delete "$TAG" --yes --cleanup-tag || true
           FILES="SHA256SUMS"
           # Release files can be at most 2 GiB: larger ISOs are split.
           if [ "$(stat -c%s "$ISO")" -gt 2140000000 ]; then
@@ -62,7 +86,18 @@ jobs:
             FILES="$FILES $ISO"
             NOTE=""
           fi
-          gh release create "$TAG" $EXTRA --target "$GITHUB_SHA" \
-            --title "Kade OS Desktop – ${TAG#desktop-}" \
-            --notes "Kade OS Desktop — Debian 13 (trixie) XFCE live system + installer, built from commit $GITHUB_SHA. $NOTE" \
-            $FILES
+          NOTES="Kade OS Desktop $VERSION — Debian 13 (trixie) XFCE live system + installer.
+
+          Built on $(date -u +%Y-%m-%d) from commit $COMMIT with the latest Debian and Docker updates. This download is refreshed every week. $NOTE"
+          NOTES=$(printf '%s\n' "$NOTES" | sed 's/^ *//')
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Refresh the existing release: replace the files, keep the release itself.
+            gh release upload "$TAG" $FILES --clobber
+            for OLD in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+              case " $FILES " in *" $OLD "*) ;; *) gh release delete-asset "$TAG" "$OLD" --yes ;; esac
+            done
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" --latest --target "$COMMIT" \
+              --title "Kade OS Desktop – $VERSION" --notes "$NOTES" $FILES
+          fi
