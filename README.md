@@ -140,7 +140,7 @@ Requires Docker:
 
 ## How Kade OS is made
 
-Kade OS is a hobby project by one person. It was built with a lot of help from an AI coding assistant, and every change is tested in a virtual machine on Proxmox.
+Kade OS is a hobby project by one person. It was built with a lot of help from an AI coding assistant and tested by running it in virtual machines (Proxmox and QEMU).
 
 You don't have to trust it blindly. Everything can be checked:
 
