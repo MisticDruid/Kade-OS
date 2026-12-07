@@ -31,7 +31,9 @@ EOF
 
 # Kade AI keeps its settings in /opt/kade-ai, so it runs as root (asks for your password).
 need_docker() {
-  if [ "$(id -u)" -ne 0 ]; then exec sudo -E "$0" "$@"; fi
+  if [ "$(id -u)" -ne 0 ]; then
+    exec sudo env KADE_AI_PORT="$PORT" KADE_AI_MODEL="$MODEL" "$0" "$@"
+  fi
   if ! docker info >/dev/null 2>&1; then
     echo "Docker is not running. Start it with: systemctl start docker" >&2
     exit 1
