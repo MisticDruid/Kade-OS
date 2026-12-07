@@ -22,8 +22,8 @@ Kade OS comes in two editions. Each has its own release, so you can use one or t
 
 | Edition | For | Release | File |
 |---|---|---|---|
-| **Desktop** | PC, laptop or VM, with XFCE desktop, live system and installer | `desktop-1.0` (Latest) | `kade-os-amd64.hybrid.iso` |
-| **Server (LXC)** | Proxmox container without desktop | `server-1.0` | `kade-os-server_13_amd64.tar.zst` |
+| **Desktop** | PC, laptop or VM, with XFCE desktop, live system and installer | `desktop-1.1` (Latest) | `kade-os-amd64.hybrid.iso` |
+| **Server (LXC)** | Proxmox container without desktop | `server-1.1` | `kade-os-server_13_amd64.tar.zst` |
 
 - The newest version is rebuilt every Monday, so its download always contains the latest Debian and Docker updates.
 - A new version is published by creating a version tag, e.g. `1.1` or `v1.1`. Both releases (`desktop-…` and `server-…`) are then built automatically.
@@ -54,7 +54,7 @@ Write the ISO to a USB stick with [balenaEtcher](https://etcher.balena.io/), [Ve
 
 ## Kade OS Server (LXC template for Proxmox)
 
-The **`server-…`** release (currently `server-1.0`) contains **`kade-os-server_13_amd64.tar.zst`**: a Proxmox LXC container template without a desktop. It has the same base as the desktop:
+The **`server-…`** release (currently `server-1.1`) contains **`kade-os-server_13_amd64.tar.zst`**: a Proxmox LXC container template without a desktop. It has the same base as the desktop:
 
 - Debian 13 (trixie), minimal
 - Docker Engine + Docker Compose (official Docker repository)
